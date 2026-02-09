@@ -1,0 +1,69 @@
+Todo App has been deployed successfully!
+
+=== DEPLOYMENT INFORMATION ===
+
+Release Name: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+
+=== SERVICES ===
+
+Frontend Service: {{ include "todo-chatbot.fullname" . }}-frontend
+  Port: {{ .Values.frontend.service.port }}
+  Type: {{ .Values.frontend.service.type }}
+  {{- if eq .Values.frontend.service.type "NodePort" }}
+  NodePort: {{ .Values.frontend.service.nodePort }}
+  {{- end }}
+
+Backend Service: {{ include "todo-chatbot.fullname" . }}-backend
+  Port: {{ .Values.backend.service.port }}
+  Type: {{ .Values.backend.service.type }}
+  {{- if eq .Values.backend.service.type "NodePort" }}
+  NodePort: {{ .Values.backend.service.nodePort }}
+  {{- end }}
+
+=== ACCESS YOUR APPLICATION ===
+
+{{- if eq .Values.frontend.service.type "NodePort" }}
+
+For Minikube, run these commands:
+
+  # Get Minikube IP
+  minikube ip
+
+  # Access Frontend
+  http://<MINIKUBE_IP>:{{ .Values.frontend.service.nodePort }}
+
+  # Access Backend API
+  http://<MINIKUBE_IP>:{{ .Values.backend.service.nodePort }}
+
+  # Or use minikube service command
+  minikube service {{ include "todo-chatbot.fullname" . }}-frontend
+  minikube service {{ include "todo-chatbot.fullname" . }}-backend
+
+{{- end }}
+
+{{- if .Values.ingress.enabled }}
+
+Ingress is enabled. Add the following to your hosts file:
+
+  <MINIKUBE_IP>  {{ (index .Values.ingress.hosts 0).host }}
+
+Then access:
+  Frontend: http://{{ (index .Values.ingress.hosts 0).host }}/
+  Backend API: http://{{ (index .Values.ingress.hosts 0).host }}/api
+
+{{- end }}
+
+=== USEFUL COMMANDS ===
+
+  # Check pod status
+  kubectl get pods -l "app.kubernetes.io/instance={{ .Release.Name }}"
+
+  # Check services
+  kubectl get svc -l "app.kubernetes.io/instance={{ .Release.Name }}"
+
+  # View frontend logs
+  kubectl logs -l "app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=frontend"
+
+  # View backend logs
+  kubectl logs -l "app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=backend"

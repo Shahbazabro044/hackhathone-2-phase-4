@@ -1,0 +1,128 @@
+# Default values for todo-chatbot.
+# This is a YAML-formatted file.
+# Configured for local Minikube deployment.
+
+# Replica count for deployments
+replicaCount: 1
+
+# Frontend configuration
+frontend:
+  name: todo-frontend
+  image:
+    repository: todo-frontend
+    tag: "latest"
+    pullPolicy: Never  # Use local images in Minikube
+  service:
+    type: NodePort
+    port: 3000
+    nodePort: 30000
+  containerPort: 3000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# Backend configuration
+backend:
+  name: todo-backend
+  image:
+    repository: todo-backend
+    tag: "latest"
+    pullPolicy: Never  # Use local images in Minikube
+  service:
+    type: NodePort
+    port: 8000
+    nodePort: 30001
+  containerPort: 8000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  env:
+    - name: DATABASE_URL
+      value: "sqlite:///./todo.db"
+    - name: SECRET_KEY
+      value: "your-secret-key-here"
+
+# Image pull secrets (not needed for local images)
+imagePullSecrets: []
+
+# Name overrides
+nameOverride: ""
+fullnameOverride: ""
+
+# Service account configuration
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+# Pod annotations and labels
+podAnnotations: {}
+podLabels: {}
+
+# Security contexts
+podSecurityContext: {}
+securityContext: {}
+
+# Ingress configuration for local access
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  hosts:
+    - host: todo.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+        - path: /api
+          pathType: Prefix
+          service: backend
+  tls: []
+
+# HTTPRoute (disabled for local deployment)
+httpRoute:
+  enabled: false
+
+# Resource defaults (overridden by frontend/backend specific)
+resources: {}
+
+# Health probes
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Autoscaling (disabled for local deployment)
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+
+# Volumes
+volumes: []
+volumeMounts: []
+
+# Node selection
+nodeSelector: {}
+tolerations: []
+affinity: {}
